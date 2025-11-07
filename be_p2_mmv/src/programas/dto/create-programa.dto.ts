@@ -68,4 +68,11 @@ export class CreateProgramaDto {
       'El campo estado debe ser uno de los siguientes valores: En Planificación, En Curso, Finalizado',
   })
   readonly estado: EstadoProgramaEnum;
+
+  @ApiProperty()
+  @IsNotEmpty({ message: 'El campo area conocimiento es obligatorio' })
+  @IsString({ message: 'El campo area conocimiento debe ser de tipo cadena' })
+  @MaxLength(200, { message: 'El campo area conocimiento no debe ser mayor a 2000 caracteres' })
+  @Transform(({ value }): string | undefined => (typeof value === 'string' ? value.trim() : value))
+  readonly areaConocimiento: string;
 }

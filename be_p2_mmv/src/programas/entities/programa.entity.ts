@@ -48,6 +48,9 @@ export class Programa {
   })
   estado: EstadoProgramaEnum;
 
+  @Column('varchar', { name: 'area_conocimiento', length: 200, nullable: false })
+  areaConocimiento: string;
+
   @CreateDateColumn({ name: 'fecha_creacion' })
   fechaCreacion: Date;
 

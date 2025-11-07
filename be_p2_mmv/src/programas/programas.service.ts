@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Programa } from './entities/programa.entity';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
 import { CreateProgramaDto } from './dto/create-programa.dto';
 import { UpdateProgramaDto } from './dto/update-programa.dto';
 
@@ -21,7 +21,12 @@ export class ProgramasService {
     return this.programasRepository.save(programa);
   }
 
-  async findAll(): Promise<Programa[]> {
+  async findAll(areaConocimiento?: string): Promise<Programa[]> {
+    const condicion: any = {};
+
+    if (areaConocimiento) {
+      condicion.areaConocimiento = Like(`%${areaConocimiento}%`);
+    }
     return this.programasRepository.find({
       relations: { nivelesAcademicos: true },
       select: {
@@ -33,9 +38,11 @@ export class ProgramasService {
         costo: true,
         fechaInicio: true,
         estado: true,
+        areaConocimiento: true,
         nivelesAcademicos: { id: true, nombre: true },
       },
       order: { nombre: 'ASC' },
+      where: condicion,
     });
   }
 

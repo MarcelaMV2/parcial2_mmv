@@ -48,6 +48,7 @@ async function handleSave() {
       costo: programa.value.costo?.toString().replace(',', '.') || '0',
       fechaInicio: programa.value.fechaInicio,
       estado: programa.value.estado,
+      areaConocimiento: programa.value.areaConocimiento,
     }
 
     console.log('Enviando:', body) // Debug
@@ -89,7 +90,7 @@ watch(
           duracionMeses: 1,
           costo: 0,
           fechaInicio: '',
-          estado: 'En Planificación',
+          estado: undefined,
           nivelesAcademicos: undefined
         } as any
       }
@@ -189,6 +190,15 @@ watch(
           id="estado"
           v-model="programa.estado"
           :options="['En Planificación', 'En Curso', 'Finalizado']"
+          class="flex-auto"
+        />
+      </div>
+      <div class="flex items-center gap-4 mb-4">
+        <label for="estado" class="font-semibold w-3">Area Conocimiento</label>
+        <Select
+          id="areaConocimiento"
+          v-model="programa.areaConocimiento"
+          :options="['Derecho', 'Ingeniería', 'Economía','Salud']"
           class="flex-auto"
         />
       </div>

@@ -2,7 +2,7 @@
 import type { Programa } from '@/models/programa'
 import http from '@/plugins/axios'
 import { Button, Dialog, InputGroup, InputGroupAddon, InputText } from 'primevue'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 const ENDPOINT = 'programas'
 const programas = ref<Programa[]>([])
@@ -11,16 +11,16 @@ const mostrarConfirmDialog = ref<boolean>(false)
 const busqueda = ref<string>('')
 const emit = defineEmits(['edit'])
 
-const programasFiltrados = computed(() => {
-  return programas.value.filter(
-    (programa) =>
-      programa.nombre.toLowerCase().includes(busqueda.value.toLowerCase()) ||
-      programa.descripcion.toLowerCase().includes(busqueda.value.toLowerCase()),
-  )
-})
-
 async function obtenerLista() {
-  programas.value = await http.get(ENDPOINT).then((response) => response.data)
+  try {
+    const params = busqueda.value.trim() ? { areaConocimiento: busqueda.value.trim() } : {}
+    const response = await http.get(ENDPOINT, { params })
+    programas.value = response.data
+    console.log('Programas obtenidos:', programas.value)
+  } catch (error) {
+    console.error('Error al obtener programas:', error)
+    programas.value = []
+  }
 }
 
 function emitirEdicion(programa: Programa) {
@@ -38,23 +38,32 @@ async function eliminar() {
   mostrarConfirmDialog.value = false
 }
 
+let timeoutId: any = null
+watch(busqueda, () => {
+  if (timeoutId) clearTimeout(timeoutId)
+  timeoutId = setTimeout(() => {
+    obtenerLista()
+  }, 300)
+})
+
 onMounted(() => {
   obtenerLista()
 })
+
 defineExpose({ obtenerLista })
 </script>
 
 <template>
   <div>
-    <!-- Filtro de búsqueda -->
+
     <div class="col-7 pl-0 mt-3">
       <InputGroup>
         <InputGroupAddon><i class="pi pi-search"></i></InputGroupAddon>
-        <InputText v-model="busqueda" type="text" placeholder="Buscar por nombre o descripción" />
+        <InputText v-model="busqueda" type="text" placeholder="Buscar por área de conocimiento" />
       </InputGroup>
     </div>
 
-    <!-- Tabla de Programas -->
+
     <table>
       <thead>
         <tr>
@@ -65,11 +74,12 @@ defineExpose({ obtenerLista })
           <th>Duración (meses)</th>
           <th>Costo</th>
           <th>Estado</th>
+          <th>Area Conocimiento</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(programa, index) in programasFiltrados" :key="programa.id">
+        <tr v-for="(programa, index) in programas" :key="programa.id">
           <td>{{ index + 1 }}</td>
           <td>{{ programa.nivelesAcademicos.nombre }}</td>
           <td>{{ programa.nombre }}</td>
@@ -77,6 +87,7 @@ defineExpose({ obtenerLista })
           <td>{{ programa.duracionMeses }}</td>
           <td>{{ programa.costo }}</td>
           <td>{{ programa.estado }}</td>
+          <td>{{ programa.areaConocimiento }}</td>
           <td>
             <Button icon="pi pi-pencil" aria-label="Editar" text @click="emitirEdicion(programa)" />
             <Button
@@ -87,8 +98,8 @@ defineExpose({ obtenerLista })
             />
           </td>
         </tr>
-        <tr v-if="programasFiltrados.length === 0">
-          <td colspan="7">No se encontraron resultados.</td>
+        <tr v-if="programas.length === 0">
+          <td colspan="9">No se encontraron resultados.</td>
         </tr>
       </tbody>
     </table>
